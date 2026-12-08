@@ -1,0 +1,35 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<body>
+<div class="qz-table">
+	<div class="qz-table-content">
+		<table id="cjlrxx_table" lay-filter="test" data-search-id="search" ></table>
+	</div>
+</div>
+<script language="javascript">
+	layui.use(['form', 'table'], function () {
+		var table = layui.table;
+		var form = layui.form;
+		var util = layui.util;
+		let arr = [{"cjxm1":50.8,"cjxm3":100,"cjxm2":0,"cjxm4bl":"30%","cjxm3bl":"40%","cjxm1bl":"30%","cjxm4":75}];
+		//第一个实例
+		window.initQzTable({
+			tableId: 'cjlrxx_table',
+			params: form.val('search'),
+			data:arr,
+			cols: [
+				[
+					//表头
+					{type: 'checkbox'},
+					{type: 'numbers', title: '序号'},
+						{field: 'cjxm4', title: '平时成绩2[30%]'},{field: 'cjxm3', title: '平时成绩1[40%]'},{field: 'cjxm2', title: '期中成绩'},{field: 'cjxm1', title: '期末成绩[30%]'},
+					{field: 'zcj', title: '总成绩', hide: true}
+				]
+			]
+			,done: function (res) {
+			}
+		});
+	});
+</script>
+</body>
+</html>

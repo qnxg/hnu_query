@@ -130,7 +130,8 @@ pub fn grade_detail(html: &str) -> Result<Vec<GradeDetailItem>, crate::Error<Tok
         .replace("'", "\"")
         .replace("field", "\"field\"")
         .replace("title", "\"title\"")
-        .replace("type", "\"type\"");
+        .replace("type", "\"type\"")
+        .replace("hide", "\"hide\"");
     let map = serde_json::from_str::<Value>(map.as_str()).ok();
     let map = map
         .as_ref()
@@ -140,7 +141,11 @@ pub fn grade_detail(html: &str) -> Result<Vec<GradeDetailItem>, crate::Error<Tok
                 .filter(|item| item.get("field").and_then(|f| f.as_str()).is_some())
                 .map(|item| {
                     let key = item.get("field").and_then(|f| f.as_str());
-                    key.zip(item.get("title").and_then(|f| f.as_str()))
+                    let title = item
+                        .get("title")
+                        .and_then(|f| f.as_str())
+                        .map(|t| t.split('[').next().unwrap_or(t).trim());
+                    key.zip(title)
                         .ok_or_else(|| parse_err("无法解析成绩组成", &raw_data))
                 })
                 .collect::<Result<HashMap<_, _>, _>>()
@@ -221,6 +226,54 @@ mod tests {
         assert_eq!(detail[3].name, "期末成绩");
         assert_eq!(detail[3].score, "98");
         assert_eq!(detail[3].percentage, "40%");
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_grade_detail_with_percentage_suffix_and_hide() -> TestResult<()> {
+        let raw_data = include_str!("test_data/pscj_list_percentage_suffix_and_hide.html");
+
+        let mut detail = grade_detail(raw_data)?;
+        detail.sort_by(|a, b| a.name.cmp(&b.name));
+
+        assert_eq!(detail.len(), 3);
+
+        assert_eq!(detail[0].name, "平时成绩1");
+        assert_eq!(detail[0].score, "98");
+        assert_eq!(detail[0].percentage, "30%");
+
+        assert_eq!(detail[1].name, "期中成绩");
+        assert_eq!(detail[1].score, "90");
+        assert_eq!(detail[1].percentage, "20%");
+
+        assert_eq!(detail[2].name, "期末成绩");
+        assert_eq!(detail[2].score, "97.22");
+        assert_eq!(detail[2].percentage, "50%");
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_grade_detail_with_missing_ratio_column() -> TestResult<()> {
+        let raw_data = include_str!("test_data/pscj_list_missing_ratio_column.html");
+
+        let mut detail = grade_detail(raw_data)?;
+        detail.sort_by(|a, b| a.name.cmp(&b.name));
+
+        assert_eq!(detail.len(), 3);
+
+        assert_eq!(detail[0].name, "平时成绩1");
+        assert_eq!(detail[0].score, "100");
+        assert_eq!(detail[0].percentage, "40%");
+
+        assert_eq!(detail[1].name, "平时成绩2");
+        assert_eq!(detail[1].score, "75");
+        assert_eq!(detail[1].percentage, "30%");
+
+        assert_eq!(detail[2].name, "期末成绩");
+        assert_eq!(detail[2].score, "50.8");
+        assert_eq!(detail[2].percentage, "30%");
 
         Ok(())
     }
