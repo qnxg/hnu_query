@@ -86,8 +86,9 @@ fn extract_time_list(s: &str, context: &str) -> Result<HashSet<u8>, crate::Error
 
 fn extract_week_list(s: &str, context: &str) -> Result<HashSet<u8>, crate::Error<TokenExpired>> {
     // 周次信息首先由 , 分割，分割出来的每个部分即可能是一个单个数字，有可能是一个区间范围（由 - 连接）
+    // 单双周课程的实际数据周次首尾可能带逗号，如 `{ ,1,3,5,7,9,11,13,15,周}`
     let mut week_set = HashSet::new();
-    for week_range_str in s.split(',') {
+    for week_range_str in s.split(',').filter(|v| !v.trim().is_empty()) {
         let parts: Vec<_> = week_range_str.split('-').collect();
         let week_l = parts
             .first()
@@ -271,6 +272,10 @@ mod tests {
         assert_eq!(
             extract_week_list("1-2,5-6", "test")?,
             HashSet::from([1, 2, 5, 6])
+        );
+        assert_eq!(
+            extract_week_list(",1,3,5,7,9,11,13,15,", "test")?,
+            HashSet::from([1, 3, 5, 7, 9, 11, 13, 15])
         );
 
         Ok(())
@@ -519,6 +524,58 @@ mod tests {
             assert_eq!(s.day, 5);
             assert_eq!(s.place, "无");
             assert_eq!(sorted(s.time.clone()), vec![1, 2, 3, 4, 5, 6, 7, 8]);
+        }
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_class_table_comma_padded_weeks() -> TestResult<()> {
+        // 课程周次首尾带逗号的真实脏数据
+        let courses = class_table(include_str!("test_data/xskb_list_comma_padded_weeks.json"))?;
+
+        assert_eq!(courses.len(), 2);
+
+        // 数据结构 -- 单周段带首尾逗号 + 全周段正常
+        let ds = find_course(&courses, "数据结构");
+        assert_eq!(ds.course_id, "ZH108XK24");
+        assert_eq!(ds.schedule.len(), 8 + 16);
+        let day3: Vec<_> = ds.schedule.iter().filter(|s| s.day == 3).collect();
+        assert_eq!(day3.len(), 8);
+        let day3_weeks: HashSet<u8> = day3.iter().map(|s| s.week).collect();
+        assert_eq!(day3_weeks, (1..=15).step_by(2).collect());
+        for s in &day3 {
+            assert_eq!(s.place, "综212");
+            assert_eq!(sorted(s.time.clone()), vec![5, 6]);
+        }
+        let day1: Vec<_> = ds.schedule.iter().filter(|s| s.day == 1).collect();
+        assert_eq!(day1.len(), 16);
+        let day1_weeks: HashSet<u8> = day1.iter().map(|s| s.week).collect();
+        assert_eq!(day1_weeks, (1..=16).collect());
+        for s in &day1 {
+            assert_eq!(s.place, "综115");
+            assert_eq!(sorted(s.time.clone()), vec![3, 4]);
+        }
+
+        // 英语写作Ⅱ -- 双周段带首尾逗号 + 全周段正常
+        let writing = find_course(&courses, "英语写作Ⅱ");
+        assert_eq!(writing.course_id, "ZJ103WY24II");
+        assert_eq!(writing.schedule.len(), 8 + 16);
+        let day1: Vec<_> = writing.schedule.iter().filter(|s| s.day == 1).collect();
+        assert_eq!(day1.len(), 8);
+        let day1_weeks: HashSet<u8> = day1.iter().map(|s| s.week).collect();
+        assert_eq!(day1_weeks, (2..=16).step_by(2).collect());
+        for s in &day1 {
+            assert_eq!(s.place, "中209");
+            assert_eq!(sorted(s.time.clone()), vec![3, 4]);
+        }
+        let day4: Vec<_> = writing.schedule.iter().filter(|s| s.day == 4).collect();
+        assert_eq!(day4.len(), 16);
+        let day4_weeks: HashSet<u8> = day4.iter().map(|s| s.week).collect();
+        assert_eq!(day4_weeks, (1..=16).collect());
+        for s in &day4 {
+            assert_eq!(s.place, "中209");
+            assert_eq!(sorted(s.time.clone()), vec![1, 2]);
         }
 
         Ok(())
