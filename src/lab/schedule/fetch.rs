@@ -5,7 +5,7 @@ use crate::{
 };
 use std::{collections::HashMap, convert::Infallible};
 
-const LAB_LIST_URL: &str = "http://10.62.106.112/XPK/StuCourseElectiveLook/LoadTableInfo";
+const LAB_LIST_URL: &str = "https://10.62.106.112/XPK/StuCourseElectiveLook/LoadTableInfo";
 
 pub async fn lab_schedule(lab_token: &LabToken) -> Result<String, crate::Error<Infallible>> {
     let mut form_data = HashMap::new();

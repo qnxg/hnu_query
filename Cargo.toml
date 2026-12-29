@@ -1,6 +1,6 @@
 [package]
 name = "hnu_query"
-version = "5.2.4"
+version = "5.3.0"
 edition = "2024"
 license = "AGPL-3.0-only"
 description = "A library for querying systems of Hunan University."
@@ -15,7 +15,7 @@ tokio = { version = "1.41.1", features = [
 reqwest = { version = "0.12.2", default-features = false, features = [
     "json",
     "gzip",
-    "rustls-tls",
+    "native-tls-vendored",
     "multipart",
 ] } # 开启gzip可信电子凭证才能正常解析
 reqwest-middleware = { version = "0.4", features = ["json", "multipart"] }

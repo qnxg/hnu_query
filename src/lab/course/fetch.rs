@@ -5,7 +5,7 @@ use crate::{
 };
 use std::{collections::HashMap, convert::Infallible};
 
-const COURSE_LIST_URL: &str = "http://10.62.106.112/XPK/StudentScoreSearch/GetStudentScoreList";
+const COURSE_LIST_URL: &str = "https://10.62.106.112/XPK/StudentScoreSearch/GetStudentScoreList";
 
 pub async fn course_list(
     lab_token: &LabToken,
