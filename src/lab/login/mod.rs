@@ -1,5 +1,4 @@
 mod captcha;
-mod utils;
 
 use crate::{
     error::{CheckStatusCodeErr, MapNetworkErr, MapParseErr, MapUnexpectedErr, parse_err},
@@ -10,8 +9,8 @@ use serde_json::Value;
 
 pub use captcha::CaptchaResolver;
 
-const LOGIN_URL: &str = "http://10.62.106.112/BaseInfo/Login/ValidateLogin";
-const CAPTCHA_URL: &str = "http://10.62.106.112/Ashx/CheckCode.ashx?t=0.29911677684547566";
+const LOGIN_URL: &str = "https://10.62.106.112/BaseInfo/Login/ValidateLogin";
+const CAPTCHA_URL: &str = "https://10.62.106.112/Ashx/CheckCode.ashx?t=0.29911677684547566";
 
 /// 大物实验平台的令牌
 #[derive(Debug, Clone)]
@@ -72,7 +71,6 @@ impl LabToken {
         captcha_resolver: &impl CaptchaResolver,
         max_tried: usize,
     ) -> Result<Self, crate::Error<LoginIssue>> {
-        let password = utils::lab_encrypt(password);
         let mut tried = 0;
         let mut checkcode = String::new();
         let mut all_cookies = String::new();
@@ -83,7 +81,7 @@ impl LabToken {
                 .post(LOGIN_URL)
                 .form(&[
                     ("uname", stu_id),
-                    ("pwd", &password),
+                    ("pwd", password),
                     ("checkcode", &checkcode),
                 ])
                 .header("Cookie", &all_cookies)

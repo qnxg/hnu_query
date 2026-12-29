@@ -5,7 +5,7 @@ use crate::{
 };
 use std::convert::Infallible;
 
-const SEM_INFO_URL: &str = "http://10.62.106.112/Common/Common/GetSemDropDownList?HasNull=0";
+const SEM_INFO_URL: &str = "https://10.62.106.112/Common/Common/GetSemDropDownList?HasNull=0";
 
 pub async fn semester(lab_token: &LabToken) -> Result<String, crate::Error<Infallible>> {
     client

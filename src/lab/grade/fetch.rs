@@ -5,12 +5,12 @@ use crate::{
 };
 use std::{collections::HashMap, convert::Infallible};
 
-const LAB_SCORE_URL: &str = "http://10.62.106.112/XPK/StudentScoreSearch/GetStudentLabScore";
+const LAB_SCORE_URL: &str = "https://10.62.106.112/XPK/StudentScoreSearch/GetStudentLabScore";
 const VIRTUAL_LAB_SCORE_URL: &str =
-    "http://10.62.106.112/XPK/StudentScoreSearch/GetStudentFZLabScore";
+    "https://10.62.106.112/XPK/StudentScoreSearch/GetStudentFZLabScore";
 const LAB_SCORE_STRUCTURE_URL: &str =
-    "http://10.62.106.112/XPK/StudentScoreSearch/GetLabScoreStructure";
-const LAB_SCORE_DETAIL_URL: &str = "http://10.62.106.112/XPK/StudentScoreSearch/ShowScore";
+    "https://10.62.106.112/XPK/StudentScoreSearch/GetLabScoreStructure";
+const LAB_SCORE_DETAIL_URL: &str = "https://10.62.106.112/XPK/StudentScoreSearch/ShowScore";
 
 /// 获取某个课程的实验成绩
 ///
